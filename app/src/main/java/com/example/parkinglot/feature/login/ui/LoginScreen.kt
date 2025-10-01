@@ -1,4 +1,4 @@
-package com.example.parkinglot.login.ui
+package com.example.parkinglot.feature.login.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,25 +17,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.parkinglot.R
+import com.example.parkinglot.core.navigation.NavRoutes
 import com.example.parkinglot.ui.theme.ParkingLotTheme
 
 
-@Composable
-@Preview(showBackground = true)
-fun LoginScreenPreview() {
-    ParkingLotTheme {
-        LoginScreen()
-    }
-}
+//@Composable
+//@Preview(showBackground = true)
+//fun LoginScreenPreview() {
+//    ParkingLotTheme {
+//        LoginScreen()
+//    }
+//}
 
 @Composable
-fun LoginScreen() {
+fun LoginScreen(navController: NavController) {
     var text = ""
     Column(
         modifier = Modifier
@@ -71,7 +70,7 @@ fun LoginScreen() {
         Spacer(modifier = Modifier.height(40.dp))
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = {},
+            onClick = { navController.navigate(NavRoutes.Home.route) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF4697FD),
                 contentColor = Color.White
