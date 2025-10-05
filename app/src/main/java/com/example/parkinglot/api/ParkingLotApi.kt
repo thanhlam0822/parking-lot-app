@@ -1,0 +1,23 @@
+package com.example.parkinglot.api
+
+import com.example.parkinglot.dto.PageResponse
+import com.example.parkinglot.dto.parking_lot.ParkingLotDto
+import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface ParkingLotApi {
+
+    @GET("parking-lot-service/parking-lot/get-nearest-parking-lots")
+    suspend fun getNearestParkingLots(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double
+    ): List<ParkingLotDto>
+
+    @GET("parking-lot-service/booking/find-active-booking")
+    suspend fun findActiveBooking(
+        @Query("page") page: Int,
+        @Query("size") size: Int,
+        @Query("bookingStatus") bookingStatus: String
+    ): PageResponse<BookingTicketDto>
+}

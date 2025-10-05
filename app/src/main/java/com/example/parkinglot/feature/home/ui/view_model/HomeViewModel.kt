@@ -1,15 +1,19 @@
-package com.example.parkinglot.feature.home.ui
+package com.example.parkinglot.feature.home.ui.view_model
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.parkinglot.api.ApiClient
+import com.example.parkinglot.dto.parking_lot.ParkingLotDto
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
 
 class HomeViewModel(
@@ -20,6 +24,14 @@ class HomeViewModel(
 
     private val _location = MutableStateFlow<LatLng?>(null)
     val location: StateFlow<LatLng?> = _location.asStateFlow()
+    private val _parkingLots = MutableStateFlow<List<ParkingLotDto>>(emptyList())
+    val parkingLots: StateFlow<List<ParkingLotDto>> = _parkingLots
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
+
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage
 
     fun fetchCurrentLocation() {
         if (ContextCompat.checkSelfPermission(
@@ -31,6 +43,21 @@ class HomeViewModel(
                 .addOnSuccessListener { loc ->
                     _location.value = loc?.let { LatLng(it.latitude, it.longitude) }
                 }
+        }
+    }
+
+    fun getNearestParkingLots(latitude: Double, longitude: Double) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                val response = ApiClient.parkingLotApi.getNearestParkingLots(latitude, longitude)
+                _parkingLots.value = response
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Unknown error"
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 }

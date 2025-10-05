@@ -18,21 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.parkinglot.R
 import com.example.parkinglot.core.navigation.NavRoutes
-import com.example.parkinglot.ui.theme.ParkingLotTheme
-
-
-//@Composable
-//@Preview(showBackground = true)
-//fun LoginScreenPreview() {
-//    ParkingLotTheme {
-//        LoginScreen()
-//    }
-//}
 
 @Composable
 fun LoginScreen(navController: NavController) {
@@ -70,7 +59,7 @@ fun LoginScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(40.dp))
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { navController.navigate(NavRoutes.Home.route) },
+            onClick = { navController.navigate(NavRoutes.Main.route) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF4697FD),
                 contentColor = Color.White
