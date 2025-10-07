@@ -35,4 +35,8 @@ class BookingTicketViewModel : ViewModel() {
             }
         }
     }
+
+    fun moveToTicketDetail() {
+        
+    }
 }

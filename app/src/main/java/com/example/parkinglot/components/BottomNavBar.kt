@@ -19,7 +19,7 @@ fun BottomNavBar(navController: NavController, items: List<NavRoutes>) {
     NavigationBar {
         items.forEach { item ->
             NavigationBarItem(
-                icon = { Icon(item.icon, contentDescription = item.label) },
+                icon = { item.icon?.let { Icon(it, contentDescription = item.label) } },
                 label = { Text(item.label) },
                 selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
                 onClick = {

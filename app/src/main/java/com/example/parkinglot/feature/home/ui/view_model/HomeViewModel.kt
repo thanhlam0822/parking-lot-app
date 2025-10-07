@@ -3,6 +3,7 @@ package com.example.parkinglot.feature.home.ui.view_model
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,5 +60,9 @@ class HomeViewModel(
                 _isLoading.value = false
             }
         }
+    }
+
+    fun onMarkerClicked(dto: ParkingLotDto) {
+        Log.d("dto", dto.toString())
     }
 }

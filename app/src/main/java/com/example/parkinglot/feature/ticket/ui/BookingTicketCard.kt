@@ -1,23 +1,35 @@
 package com.example.parkinglot.feature.ticket.ui
 
+import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -25,58 +37,130 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun BookingTicketCard(ticket: BookingTicketDto) {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+    val outputFormatter = DateTimeFormatter.ofPattern("HH:mm, dd 'tháng' MM, yyyy")
+
+    fun formatDate(dateStr: String?) = runCatching {
+        LocalDateTime.parse(dateStr, formatter).format(outputFormatter)
+    }.getOrElse { "--" }
+
     val start = runCatching { LocalDateTime.parse(ticket.timeStartOrder, formatter) }.getOrNull()
-    val day = start?.dayOfMonth?.toString() ?: "--"
-    val month = start?.monthValue?.toString() ?: "--"
+    val formattedStart = formatDate(ticket.timeStartOrder)
+    val formattedEnd = formatDate(ticket.timeEndOrder)
+
+    val day = start?.dayOfMonth?.toString()?.padStart(2, '0') ?: "--"
+    val month = start?.monthValue?.toString()?.padStart(2, '0') ?: "--"
     val year = start?.year?.toString() ?: "--"
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color(0xFF515158), shape = MaterialTheme.shapes.medium)
-            .padding(12.dp)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier
-                .width(80.dp)
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                day,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.headlineMedium
-            )
-            Text("Tháng $month", color = Color.White, style = MaterialTheme.typography.bodySmall)
-            Text(year, color = Color.White, style = MaterialTheme.typography.bodySmall)
+        DateColumn(day, month, year)
+        Spacer(modifier = Modifier.width(8.dp))
+        TicketInfoColumn(ticket, formattedStart, formattedEnd)
+    }
+}
+
+@Composable
+private fun DateColumn(day: String, month: String, year: String) {
+    Column(
+        modifier = Modifier
+            .width(80.dp)
+            .padding(8.dp)
+            .fillMaxHeight(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            day,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 41.6.sp,
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text("Tháng $month", color = Color.White, fontSize = 13.sp)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(year, color = Color.White, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun TicketInfoColumn(
+    ticket: BookingTicketDto,
+    formattedStart: String,
+    formattedEnd: String
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(ticket.name, color = Color.White, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusTag("Thành công", Color(0xFF2DC275), Color.Black)
+            StatusTag(
+                "Vé điện tử",
+                Color(0xFF38383D),
+                Color(0xFF2DC275),
+                onClick = {
+                    Log.d("StatusTag", "Vé điện tử clicked!")
+                })
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+        InfoRow(icon = Icons.Default.QrCode, text = "Mã Order: ${ticket.code}")
+        InfoRowTime(Icons.Default.AccessTime, formattedStart, formattedEnd)
+        InfoRow(icon = Icons.Default.LocationOn, text = ticket.address)
+    }
+}
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(ticket.name, color = Color.White, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
+@Composable
+private fun InfoRow(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = Color.LightGray,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text,
+            color = Color.LightGray,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatusTag("Thành công", Color(0xFF2DC275), Color.Black)
-                StatusTag("Vé điện tử", Color(0xFF38383D), Color(0xFF2DC275))
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("Mã Order: ${ticket.code}", color = Color.LightGray)
-            Text("Bắt đầu: ${ticket.timeStartOrder}", color = Color.LightGray)
-            Text("Kết thúc: ${ticket.timeEndOrder}", color = Color.LightGray)
-            Text(ticket.address, color = Color.LightGray)
+@Composable
+private fun InfoRowTime(icon: ImageVector, start: String, end: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = Color.LightGray,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Column {
+            Text("Bắt đầu: $start", color = Color.LightGray)
+            Text("Kết thúc: $end", color = Color.LightGray)
         }
     }
 }
 
 @Composable
-fun StatusTag(text: String, bgColor: Color, textColor: Color) {
+fun StatusTag(
+    text: String,
+    bgColor: Color,
+    textColor: Color,
+    onClick: (() -> Unit)? = null
+) {
     Box(
         modifier = Modifier
             .background(bgColor, shape = MaterialTheme.shapes.large)
+            .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {

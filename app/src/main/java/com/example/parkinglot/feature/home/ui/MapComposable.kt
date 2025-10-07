@@ -1,5 +1,6 @@
 package com.example.parkinglot.feature.home.ui
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,11 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.scale
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.parkinglot.R
 import com.example.parkinglot.dto.parking_lot.ParkingLotDto
 import org.maplibre.android.MapLibre
+import org.maplibre.android.annotations.IconFactory
 import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -38,7 +42,8 @@ import org.maplibre.android.maps.MapView
 fun MapComposable(
     styleUrl: String,
     userLocation: LatLng?,
-    parkingLots: List<ParkingLotDto>
+    parkingLots: List<ParkingLotDto>,
+    onMarkerClick: (ParkingLotDto) -> Unit
 ) {
     val context = LocalContext.current
     MapLibre.getInstance(context)
@@ -48,7 +53,9 @@ fun MapComposable(
     val mapView = remember {
         MapView(context).apply { onCreate(null) }
     }
-
+    val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.ic_parking_marker)
+    val resized = bitmap.scale(100, 100, false)
+    val icon = IconFactory.getInstance(context).fromBitmap(resized)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->
@@ -115,7 +122,20 @@ fun MapComposable(
             map.clear()
             parkingLots.forEach { item ->
                 val pos = LatLng(item.latitude, item.longitude)
-                map.addMarker(MarkerOptions().position(pos).title(item.name))
+                map.addMarker(
+                    MarkerOptions()
+                        .position(pos)
+                        .title(item.id.toString())
+                        .snippet("Số chỗ trống: ${item.capacity}")
+                        .icon(icon)
+                )
+            }
+            map.setOnMarkerClickListener { marker ->
+                val clicked = parkingLots.find { it.id.toString() == marker.title }
+                if (clicked != null) {
+                    onMarkerClick(clicked)
+                }
+                true;
             }
         }
     }
