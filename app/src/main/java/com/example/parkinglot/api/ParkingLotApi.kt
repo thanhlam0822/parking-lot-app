@@ -1,6 +1,7 @@
 package com.example.parkinglot.api
 
 import com.example.parkinglot.dto.PageResponse
+import com.example.parkinglot.dto.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.dto.parking_lot.ParkingLotDto
 import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
 import retrofit2.http.GET
@@ -13,6 +14,11 @@ interface ParkingLotApi {
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double
     ): List<ParkingLotDto>
+
+    @GET("parking-lot-service/parking-lot/get-parking-lot-detail")
+    suspend fun getParkingLotDetail(
+        @Query("parkingLotId") parkingLotId: Long,
+    ): ParkingLotDetailDto
 
     @GET("parking-lot-service/booking/find-active-booking")
     suspend fun findActiveBooking(
