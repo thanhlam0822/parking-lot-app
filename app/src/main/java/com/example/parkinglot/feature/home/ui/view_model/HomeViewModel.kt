@@ -85,36 +85,4 @@ class HomeViewModel(
             }
         }
     }
-
-    @SuppressLint("MissingPermission")
-    fun refreshUserDistance(targetLat: Double, targetLon: Double, onResult: (Double) -> Unit) {
-        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-            .addOnSuccessListener { loc ->
-                loc?.let {
-                    val distance = distanceInKiloMeters(
-                        it.latitude,
-                        it.longitude,
-                        targetLat,
-                        targetLon
-                    )
-                    onResult(distance)
-                } ?: onResult(-1.0)
-            }
-    }
-
-    fun distanceInKiloMeters(
-        lat1: Double, lon1: Double,
-        lat2: Double, lon2: Double
-    ): Double {
-        val loc1 = Location("").apply {
-            latitude = lat1
-            longitude = lon1
-        }
-        val loc2 = Location("").apply {
-            latitude = lat2
-            longitude = lon2
-        }
-        val distanceMeters = loc1.distanceTo(loc2)
-        return String.format(Locale.US, "%.1f", distanceMeters / 1000f).toDouble()
-    }
 }

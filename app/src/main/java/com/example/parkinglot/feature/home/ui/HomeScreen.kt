@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,7 +30,6 @@ fun HomeScreen() {
     val parkingLots by viewModel.parkingLots.collectAsState()
     val parkingLotDetail by viewModel.parkingLotDetail.collectAsState()
     val detailDialogLoading by viewModel.detailDialogLoading.collectAsState()
-    var currentDistance by remember { mutableDoubleStateOf(0.0) }
 
     LaunchedEffect(Unit) {
         viewModel.fetchCurrentLocation()
@@ -54,21 +52,10 @@ fun HomeScreen() {
     )
 
     if (selectedParkingLot != null) {
-        LaunchedEffect(Unit) {
-            viewModel.refreshUserDistance(
-                selectedParkingLot!!.latitude,
-                selectedParkingLot!!.longitude
-            ) { distance ->
-                currentDistance = distance
-            }
-        }
         ParkingLotDetailDialog(
             detail = parkingLotDetail,
-            currentDistance = currentDistance,
             detailDialogLoading = detailDialogLoading,
             onDismiss = { selectedParkingLot = null },
-            onBookClick = { selectedParkingLot = null },
-            onNavigateClick = { selectedParkingLot = null }
         )
     }
 }
