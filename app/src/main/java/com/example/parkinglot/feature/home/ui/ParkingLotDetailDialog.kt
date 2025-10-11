@@ -52,6 +52,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.parkinglot.components.Section
 import com.example.parkinglot.dto.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.dto.parking_lot.price_block.PriceBlockDto
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
@@ -95,7 +96,7 @@ fun PreviewParkingLotDialogContent() {
         tonalElevation = 4.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(12.dp)
+            .padding(16.dp)
     ) {
         ParkingLotDialogContent(
             detail = sampleDetail,
@@ -128,7 +129,6 @@ fun ParkingLotDetailDialog(
                 ParkingLotDialogContent(
                     detail = detail,
                 )
-
                 if (detailDialogLoading) {
                     LoadingOverlay()
                 }
@@ -227,7 +227,9 @@ fun ParkingLotDialogContent(
                     onBook = { viewModel.onBookClick() }
                 )
             }
-
+            item {
+                BookingForm()
+            }
             // Tiện ích
 //            item {
 //                Section(title = "Tiện ích & Dịch vụ") {
@@ -239,6 +241,7 @@ fun ParkingLotDialogContent(
 //                }
 //            }
         }
+
     }
 }
 
@@ -423,16 +426,16 @@ private fun ActionButtons(
     }
 }
 
-@Composable
-fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column {
-        Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        Spacer(Modifier.height(4.dp))
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
-        Spacer(Modifier.height(8.dp))
-        content()
-    }
-}
+//@Composable
+//fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+//    Column {
+//        Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+//        Spacer(Modifier.height(4.dp))
+//        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+//        Spacer(Modifier.height(8.dp))
+//        content()
+//    }
+//}
 
 //@Composable
 //fun IconWithLabel(icon: ImageVector, label: String) {
