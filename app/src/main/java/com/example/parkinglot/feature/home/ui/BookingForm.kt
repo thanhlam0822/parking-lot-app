@@ -1,6 +1,5 @@
 package com.example.parkinglot.feature.home.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -10,9 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DateRange
@@ -22,7 +19,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -30,122 +26,173 @@ import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.parkinglot.R
 import com.example.parkinglot.components.Section
+import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
 import java.text.SimpleDateFormat
 import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
 
 @Composable
-@Preview(showBackground = true)
-fun BookingFormPreview() {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 4.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-    ) {
-        BookingForm()
-    }
-}
+fun BookingForm(
+    licensePlate: String,
+    onLicensePlateChange: (String) -> Unit,
+    duration: Int?,
+    onDurationChange: (Int?) -> Unit,
+    selectedDate: Long?,
+    onDateChange: (Long?) -> Unit,
+    selectedTime: LocalTime?,
+    onTimeChange: (LocalTime?) -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel
+) {
 
-@Composable
-fun BookingForm() {
-    var selectedTime by remember { mutableStateOf<LocalTime?>(null) }
-    Section(title = "Xác nhận đặt chỗ") {
+    Section(title = stringResource(R.string.section_confirm_booking)) {
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                OutlinedTextField(
-                    leadingIcon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
-                    state = rememberTextFieldState(),
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    label = { Text("Biển số xe") },
+
+                LicensePlateField(
+                    value = licensePlate,
+                    onValueChange = onLicensePlateChange,
+                    viewModel = viewModel
                 )
-                DatePickerFieldToModal()
-                TimeInputField(
-                    label = "Giờ bắt đầu",
-                    selectedTime = selectedTime,
-                    onTimeSelected = { selectedTime = it }
+
+                DatePickerField(
+                    value = selectedDate,
+                    onValueChange = onDateChange,
+                    viewModel = viewModel
                 )
-                TimeInputField(
-                    label = "Giờ kết thúc",
-                    selectedTime = selectedTime,
-                    onTimeSelected = { selectedTime = it }
+
+                TimePickerField(
+                    label = stringResource(R.string.label_start_time),
+                    value = selectedTime,
+                    onValueChange = onTimeChange,
+                    viewModel = viewModel
                 )
-            }
-        }
-        Section("Chi phí dự kiến") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                Text("2 giở")
-                Text("50.000đ")
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                Text("Cọc trước")
-                Text("100.000đ")
+
+                DurationField(
+                    value = duration,
+                    onValueChange = onDurationChange,
+                    viewModel = viewModel
+                )
             }
         }
     }
-
 }
 
 @Composable
-fun DatePickerFieldToModal() {
-    var selectedDate by remember { mutableStateOf<Long?>(null) }
-    var showModal by remember { mutableStateOf(false) }
+fun LicensePlateField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel
+) {
+    val formattedValue = remember(value) {
+        value.uppercase().filterNot(Char::isWhitespace).take(9)
+    }
+    val isLicensePlateValid by viewModel.isLicensePlateValid.collectAsState()
 
     OutlinedTextField(
-        value = selectedDate?.let { convertMillisToDate(it) } ?: "",
-        onValueChange = { },
-        label = { Text("Ngày đặt") },
-        placeholder = { Text("MM/DD/YYYY") },
-        leadingIcon = {
-            Icon(Icons.Default.DateRange, contentDescription = "Select date")
+        value = formattedValue,
+        onValueChange = {
+            val newValue = it.uppercase().filterNot(Char::isWhitespace).take(9)
+            onValueChange(newValue)
         },
-        modifier = Modifier
-            .pointerInput(selectedDate) {
-                awaitEachGesture {
-                    awaitFirstDown(pass = PointerEventPass.Initial)
-                    val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                    if (upEvent != null) {
-                        showModal = true
-                    }
-                }
+        label = { Text(stringResource(R.string.label_license_plate)) },
+        leadingIcon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
+        singleLine = true,
+        placeholder = { Text("VD: 29B12345") },
+        isError = !isLicensePlateValid,
+        supportingText = {
+            if (!isLicensePlateValid)
+                Text("Biển số không hợp lệ", color = Color.Red)
+        },
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Characters,
+            keyboardType = KeyboardType.Ascii
+        )
+    )
+}
+
+@Composable
+fun DurationField(
+    value: Int?,
+    onValueChange: (Int?) -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel
+) {
+    val isDurationValid by viewModel.isDurationValid.collectAsState()
+    OutlinedTextField(
+        value = value?.toString().orEmpty(),
+        onValueChange = { newText -> onValueChange(newText.toIntOrNull()) },
+        leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+        label = { Text(stringResource(R.string.label_booking_duration)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        isError = !isDurationValid,
+        supportingText = {
+            if (!isDurationValid)
+                Text("Thời lượng không dược để trống và lớn hơn 0", color = Color.Red)
+        },
+    )
+}
+
+@Composable
+fun DatePickerField(
+    value: Long?,
+    onValueChange: (Long?) -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel
+) {
+    var showModal by remember { mutableStateOf(false) }
+    val isDateValid by viewModel.isDateValid.collectAsState()
+    OutlinedTextField(
+        value = value?.let { convertMillisToDate(it) } ?: "",
+        onValueChange = {},
+        label = { Text(stringResource(R.string.label_booking_date)) },
+        leadingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+        readOnly = true,
+        modifier = Modifier.pointerInput(value) {
+            awaitEachGesture {
+                awaitFirstDown(pass = PointerEventPass.Initial)
+                val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                if (upEvent != null) showModal = true
             }
+        },
+        isError = !isDateValid,
+        supportingText = {
+            if (!isDateValid)
+                Text("Ngày bắt đầu không được để trống", color = Color.Red)
+        },
     )
 
     if (showModal) {
         DatePickerModal(
-            onDateSelected = { selectedDate = it },
+            onDateSelected = {
+                onValueChange(it)
+                showModal = false
+            },
             onDismiss = { showModal = false }
         )
     }
 }
 
 @Composable
-fun DatePickerModal(
-    onDateSelected: (Long?) -> Unit,
-    onDismiss: () -> Unit
-) {
+fun DatePickerModal(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
     val datePickerState = rememberDatePickerState()
 
     DatePickerDialog(
@@ -153,14 +200,13 @@ fun DatePickerModal(
         confirmButton = {
             TextButton(onClick = {
                 onDateSelected(datePickerState.selectedDateMillis)
-                onDismiss()
             }) {
-                Text("OK")
+                Text(stringResource(R.string.action_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     ) {
@@ -170,24 +216,35 @@ fun DatePickerModal(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimeInputField(
-    label: String = "Chọn giờ",
-    selectedTime: LocalTime?,
-    onTimeSelected: (LocalTime) -> Unit
+fun TimePickerField(
+    label: String,
+    value: LocalTime?,
+    onValueChange: (LocalTime?) -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel
 ) {
     var showPicker by remember { mutableStateOf(false) }
     val timeState = rememberTimePickerState(is24Hour = true)
-
+    val isTimeValid by viewModel.isTimeValid.collectAsState()
     OutlinedTextField(
-        value = selectedTime?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "",
+        value = value?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "",
         onValueChange = {},
         label = { Text(label) },
-        placeholder = { Text("HH:mm") },
         leadingIcon = { Icon(Icons.Default.AccessTime, contentDescription = null) },
         readOnly = true,
-        modifier = Modifier
-            .clickable { showPicker = true }
-    )
+        modifier = Modifier.pointerInput(value) {
+            awaitEachGesture {
+                awaitFirstDown(pass = PointerEventPass.Initial)
+                val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                if (upEvent != null) showPicker = true
+            }
+        },
+        isError = !isTimeValid,
+        supportingText = {
+            if (!isTimeValid)
+                Text("Thời gian bắt đầu không được để trống", color = Color.Red)
+        },
+
+        )
 
     if (showPicker) {
         TimePickerDialog(
@@ -195,12 +252,14 @@ fun TimeInputField(
             onDismissRequest = { showPicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    onTimeSelected(LocalTime.of(timeState.hour, timeState.minute))
+                    onValueChange(LocalTime.of(timeState.hour, timeState.minute))
                     showPicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showPicker = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         ) {
             TimePicker(state = timeState)
@@ -209,8 +268,21 @@ fun TimeInputField(
 }
 
 
+@Composable
+fun PriceRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label)
+        Text(value, fontWeight = FontWeight.Bold)
+    }
+}
+
 fun convertMillisToDate(millis: Long): String {
     val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
     return formatter.format(Date(millis))
 }
-

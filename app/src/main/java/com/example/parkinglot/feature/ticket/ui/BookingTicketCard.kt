@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
+import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 

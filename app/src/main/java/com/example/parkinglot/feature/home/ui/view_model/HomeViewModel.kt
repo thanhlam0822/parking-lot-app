@@ -1,17 +1,14 @@
 package com.example.parkinglot.feature.home.ui.view_model
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.location.Location
-import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.parkinglot.api.ApiClient
-import com.example.parkinglot.dto.parking_lot.ParkingLotDetailDto
-import com.example.parkinglot.dto.parking_lot.ParkingLotDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
-import java.util.Locale
 
 class HomeViewModel(
     private val context: Context
@@ -77,7 +73,6 @@ class HomeViewModel(
             try {
                 val response = ApiClient.parkingLotApi.getParkingLotDetail(parkingLotId)
                 _parkingLotDetail.value = response
-                Log.d("hehe", _parkingLotDetail.value.toString())
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {

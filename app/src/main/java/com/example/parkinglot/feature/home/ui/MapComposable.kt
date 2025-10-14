@@ -25,7 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.parkinglot.R
-import com.example.parkinglot.dto.parking_lot.ParkingLotDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import org.maplibre.android.MapLibre
 import org.maplibre.android.annotations.IconFactory
 import org.maplibre.android.annotations.MarkerOptions

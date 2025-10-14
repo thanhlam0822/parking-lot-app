@@ -1,0 +1,15 @@
+<resources>
+    <string name="section_confirm_booking">Xác nhận đặt chỗ</string>
+    <string name="section_estimated_cost">Chi phí dự kiến</string>
+
+    <string name="label_license_plate">Biển số xe</string>
+    <string name="label_booking_date">Ngày đặt</string>
+    <string name="label_start_time">Giờ bắt đầu</string>
+    <string name="label_booking_duration">Thời hạn đặt (phút)</string>
+
+    <string name="action_confirm">OK</string>
+    <string name="action_cancel">Hủy</string>
+
+    <string name="total_fee">Tổng chi phi</string>
+    <string name="label_deposit">Cọc trước</string>
+</resources>

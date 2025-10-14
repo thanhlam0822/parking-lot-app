@@ -1,4 +1,4 @@
-package com.example.parkinglot.dto.parking_lot.price_block
+package com.example.parkinglot.dto.response.parking_lot.price_block
 
 import java.math.BigDecimal
 import java.time.LocalTime

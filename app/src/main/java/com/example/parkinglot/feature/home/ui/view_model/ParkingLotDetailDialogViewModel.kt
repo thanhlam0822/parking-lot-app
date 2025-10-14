@@ -4,19 +4,67 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.location.Location
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.parkinglot.api.ApiClient
+import com.example.parkinglot.dto.request.price_block.GetPriceInfoRequestDto
+import com.example.parkinglot.dto.request.vnpay.CreateDepositDto
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewModel(application) {
-
     private val fusedLocationClient =
         LocationServices.getFusedLocationProviderClient(application)
+
     private val timeFormatter = DateTimeFormatter.ofPattern("H'h'", Locale.getDefault())
+
+    private val _licensePlate = MutableStateFlow("")
+    val licensePlate: StateFlow<String> = _licensePlate
+
+    private val _selectedDate = MutableStateFlow<Long?>(null)
+    val selectedDate: StateFlow<Long?> = _selectedDate
+
+    private val _selectedTime = MutableStateFlow<LocalTime?>(null)
+    val selectedTime: StateFlow<LocalTime?> = _selectedTime
+
+    private val _duration = MutableStateFlow<Int?>(null)
+    val duration: StateFlow<Int?> = _duration
+
+    private val _isShowBookingForm = MutableStateFlow(false)
+    val isShowBookingForm: StateFlow<Boolean> = _isShowBookingForm
+
+    private val _priceInfo = MutableStateFlow<Map<String, Double>?>(null)
+    val priceInfo: StateFlow<Map<String, Double>?> = _priceInfo
+
+    private val _isConfirm = MutableStateFlow(false)
+    val isConfirm: StateFlow<Boolean> = _isConfirm
+
+    private val _openUrlEvent = MutableSharedFlow<String>()
+    val openUrlEvent = _openUrlEvent.asSharedFlow()
+
+    private val _isLicensePlateValid = MutableStateFlow(true)
+    val isLicensePlateValid: StateFlow<Boolean> = _isLicensePlateValid
+    private val _isDateValid = MutableStateFlow(true)
+    val isDateValid: StateFlow<Boolean> = _isDateValid
+
+    private val _isTimeValid = MutableStateFlow(true)
+    val isTimeValid: StateFlow<Boolean> = _isTimeValid
+
+    private val _isDurationValid = MutableStateFlow(true)
+    val isDurationValid: StateFlow<Boolean> = _isDurationValid
+
     fun formatCurrency(value: BigDecimal?): String {
         if (value == null) return "0"
         val formatter = NumberFormat.getNumberInstance(Locale("vi", "VN"))
@@ -24,10 +72,6 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
     }
 
     fun onNavigateClick() {
-
-    }
-
-    fun onBookClick() {
 
     }
 
@@ -72,5 +116,137 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
         }
         val distanceMeters = loc1.distanceTo(loc2)
         return String.format(Locale.US, "%.1f", distanceMeters / 1000f).toDouble()
+    }
+
+    fun onLicensePlateChange(value: String) {
+        _licensePlate.value = value
+        _isLicensePlateValid.value = isValidLicensePlate(value)
+    }
+
+    fun onDateChange(value: Long?) {
+        _selectedDate.value = value
+        _isDateValid.value = isDateValid(value)
+    }
+
+    fun onTimeChange(value: LocalTime?) {
+        _selectedTime.value = value
+        _isTimeValid.value = isTimeValid(value)
+
+    }
+
+    fun onDurationChange(value: Int?) {
+        _duration.value = value
+        _isDurationValid.value = isDurationValid(value)
+    }
+
+    fun onConfirm(parkingLotId: Long) {
+        viewModelScope.launch {
+            val isValid = isBookingFormValid()
+            if (isValid) {
+                if (!_isConfirm.value) {
+                    getPriceInfoWhenBooking(parkingLotId)
+                } else {
+                    startDeposit(parkingLotId)
+                }
+            }
+        }
+    }
+
+    suspend fun getPriceInfoWhenBooking(parkingLotId: Long) {
+        try {
+            val request = GetPriceInfoRequestDto(
+                parkingLotId = parkingLotId,
+                bookingStart = combineDateAndTimeToIsoString(
+                    _selectedDate.value,
+                    _selectedTime.value
+                ),
+                duration = _duration.value!!
+            )
+            val response = ApiClient.parkingLotApi.getPriceInfoWhenBooking(request)
+            if (response.isSuccessful) {
+                _priceInfo.value = response.body()
+                _isConfirm.value = true
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+
+        }
+    }
+
+    suspend fun startDeposit(parkingLotId: Long) {
+        try {
+            val request = CreateDepositDto(
+                amount = _priceInfo.value?.getValue("depositFee")?.toLong()!!,
+                duration = _duration.value,
+                parkingLotId = parkingLotId,
+                licensePlate = _licensePlate.value,
+                bankCode = null,
+                timeStartOrder = combineDateAndTimeToIsoString(
+                    _selectedDate.value,
+                    _selectedTime.value
+                ),
+            )
+            val response = ApiClient.vnpayApi.startDeposit(request)
+            if (response.isSuccessful) {
+                val url = response.body()?.data
+                if (!url.isNullOrBlank()) {
+                    _openUrlEvent.emit(url)
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+
+        }
+    }
+
+    fun combineDateAndTimeToIsoString(
+        selectedDateMillis: Long?,
+        selectedTime: LocalTime?,
+        zoneId: ZoneId = ZoneId.systemDefault()
+    ): String {
+        if (selectedDateMillis == null || selectedTime == null) return ""
+        val localDate = Instant.ofEpochMilli(selectedDateMillis)
+            .atZone(zoneId)
+            .toLocalDate()
+        val localDateTime = LocalDateTime.of(localDate, selectedTime)
+        return localDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+    }
+
+    fun showBookingForm() {
+        _isShowBookingForm.value = true
+    }
+
+    fun hideBookingForm() {
+        _isShowBookingForm.value = false
+    }
+
+    fun isBookingFormValid(): Boolean {
+        _isLicensePlateValid.value = isValidLicensePlate(_licensePlate.value)
+        _isDateValid.value = isDateValid(_selectedDate.value)
+        _isTimeValid.value = isTimeValid(_selectedTime.value)
+        _isDurationValid.value = isDurationValid(_duration.value)
+        return _isLicensePlateValid.value && _isDateValid.value && _isTimeValid.value && _isDurationValid.value
+    }
+
+    fun isValidLicensePlate(plate: String): Boolean {
+        val regex = Regex(
+            pattern = "^[0-9]{2}[A-Z][0-9]{4,6}$",
+            option = RegexOption.IGNORE_CASE
+        )
+        return regex.matches(plate.trim().uppercase())
+    }
+
+    fun isDateValid(value: Long?): Boolean {
+        return value != null
+    }
+
+    fun isTimeValid(value: LocalTime?): Boolean {
+        return value != null
+    }
+
+    fun isDurationValid(value: Int?): Boolean {
+        return value != null && value > 0
     }
 }

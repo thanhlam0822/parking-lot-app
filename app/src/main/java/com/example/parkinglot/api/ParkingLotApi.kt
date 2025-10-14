@@ -1,10 +1,14 @@
 package com.example.parkinglot.api
 
 import com.example.parkinglot.dto.PageResponse
-import com.example.parkinglot.dto.parking_lot.ParkingLotDetailDto
-import com.example.parkinglot.dto.parking_lot.ParkingLotDto
-import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
+import com.example.parkinglot.dto.request.price_block.GetPriceInfoRequestDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
+import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
+import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface ParkingLotApi {
@@ -26,4 +30,9 @@ interface ParkingLotApi {
         @Query("size") size: Int,
         @Query("bookingStatus") bookingStatus: String
     ): PageResponse<BookingTicketDto>
+
+    @POST("parking-lot-service/price-block/get-price-info-when-booking")
+    suspend fun getPriceInfoWhenBooking(
+        @Body body: GetPriceInfoRequestDto
+    ): Response<Map<String, Double>>
 }

@@ -1,5 +1,6 @@
 package com.example.parkinglot.feature.home.ui
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,11 +12,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.parkinglot.dto.parking_lot.ParkingLotDto
+import androidx.navigation.NavController
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import com.example.parkinglot.feature.home.ui.view_model.HomeViewModel
+import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavController) {
     val context = LocalContext.current
     val apiKey = "Cs8R7rulVprLdlXEsfWl"
     val styleUrl = "https://api.maptiler.com/maps/streets-v2/style.json?key=$apiKey"
@@ -25,6 +28,7 @@ fun HomeScreen() {
             initializer { HomeViewModel(context.applicationContext) }
         }
     )
+    val detailDialogViewModel: ParkingLotDetailDialogViewModel = viewModel()
     var selectedParkingLot by remember { mutableStateOf<ParkingLotDto?>(null) }
     val userLocation by viewModel.location.collectAsState()
     val parkingLots by viewModel.parkingLots.collectAsState()
@@ -56,7 +60,14 @@ fun HomeScreen() {
             detail = parkingLotDetail,
             detailDialogLoading = detailDialogLoading,
             onDismiss = { selectedParkingLot = null },
+            viewModel = detailDialogViewModel
         )
+        LaunchedEffect(Unit) {
+            detailDialogViewModel.openUrlEvent.collect { url ->
+                val encoded = Uri.encode(url)
+                navController.navigate("webview?url=$encoded")
+            }
+        }
     }
 }
 

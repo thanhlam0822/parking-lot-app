@@ -1,4 +1,4 @@
-package com.example.parkinglot.dto.parking_lot
+package com.example.parkinglot.dto.response.parking_lot
 
 import java.math.BigDecimal
 import java.util.Date

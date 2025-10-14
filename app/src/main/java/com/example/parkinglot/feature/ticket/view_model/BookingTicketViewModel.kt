@@ -3,7 +3,7 @@ package com.example.parkinglot.feature.ticket.view_model
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.parkinglot.api.ApiClient
-import com.example.parkinglot.dto.parking_lot.booking.BookingTicketDto
+import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

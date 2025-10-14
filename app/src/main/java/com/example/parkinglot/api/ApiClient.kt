@@ -10,7 +10,9 @@ object ApiClient {
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
-    private const val BASE_URL = "http://10.0.2.2:8088/"
+
+//    private const val BASE_URL = "http://10.0.2.2:8088/"
+    private const val BASE_URL = "https://0bb70d116d3c.ngrok-free.app/"
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
@@ -27,4 +29,5 @@ object ApiClient {
             .build()
     }
     val parkingLotApi: ParkingLotApi by lazy { retrofit.create(ParkingLotApi::class.java) }
+    val vnpayApi: VnpayApi by lazy { retrofit.create(VnpayApi::class.java) }
 }

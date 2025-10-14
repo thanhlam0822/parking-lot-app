@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,8 +23,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DividerDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
@@ -43,72 +41,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.parkinglot.R
 import com.example.parkinglot.components.Section
-import com.example.parkinglot.dto.parking_lot.ParkingLotDetailDto
-import com.example.parkinglot.dto.parking_lot.price_block.PriceBlockDto
+import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
-import java.math.BigDecimal
-import java.time.LocalTime
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewParkingLotDialogContent() {
-    val sampleDetail = ParkingLotDetailDto(
-        id = 1L,
-        name = "Bãi đỗ xe Vincom Center",
-        rate = 4.5,
-        address = "72 Lê Thánh Tôn, Quận 1, TP.HCM",
-        available = 12,
-        latitude = null,
-        longitude = null,
-        priceDefault = BigDecimal(10000),
-        reviewCount = 120,
-        priceBlocks = listOf(
-            PriceBlockDto(
-                startTime = LocalTime.of(6, 0),
-                endTime = LocalTime.of(7, 0),
-                priceUnit = BigDecimal("8000")
-            ),
-            PriceBlockDto(
-                startTime = LocalTime.of(8, 0),
-                endTime = LocalTime.of(9, 0),
-                priceUnit = BigDecimal("10000")
-            ),
-            PriceBlockDto(
-                startTime = LocalTime.of(10, 0),
-                endTime = LocalTime.of(11, 0),
-                priceUnit = BigDecimal("12000")
-            )
-        )
-    )
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 4.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-    ) {
-        ParkingLotDialogContent(
-            detail = sampleDetail,
-        )
-    }
-}
 
 @Composable
 fun ParkingLotDetailDialog(
     detail: ParkingLotDetailDto?,
     detailDialogLoading: Boolean,
     onDismiss: () -> Unit,
+    viewModel: ParkingLotDetailDialogViewModel = viewModel()
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -128,6 +80,8 @@ fun ParkingLotDetailDialog(
             ) {
                 ParkingLotDialogContent(
                     detail = detail,
+                    viewModel = viewModel
+
                 )
                 if (detailDialogLoading) {
                     LoadingOverlay()
@@ -151,10 +105,17 @@ private fun LoadingOverlay() {
 @Composable
 fun ParkingLotDialogContent(
     detail: ParkingLotDetailDto?,
+    viewModel: ParkingLotDetailDialogViewModel = viewModel()
 ) {
-    val viewModel: ParkingLotDetailDialogViewModel = viewModel()
-    var currentDistance by remember { mutableDoubleStateOf(0.0) }
 
+    var currentDistance by remember { mutableDoubleStateOf(0.0) }
+    val isShowBookingForm by viewModel.isShowBookingForm.collectAsState()
+    val licensePlate by viewModel.licensePlate.collectAsState()
+    val selectedDate by viewModel.selectedDate.collectAsState()
+    val selectedTime by viewModel.selectedTime.collectAsState()
+    val duration by viewModel.duration.collectAsState()
+    val priceInfo by viewModel.priceInfo.collectAsState()
+    val isConfirm by viewModel.isConfirm.collectAsState()
     LaunchedEffect(detail) {
         detail?.let { d ->
             viewModel.refreshUserDistance(
@@ -190,46 +151,84 @@ fun ParkingLotDialogContent(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Ảnh bãi đỗ
+
             item { ParkingImagesRow() }
+            if (!isShowBookingForm) {
 
-            // Đánh giá + Khoảng cách
-            item {
-                RatingAndDistanceRow(
-                    rate = detail?.rate,
-                    reviewCount = detail?.reviewCount,
-                    currentDistance = currentDistance
-                )
-            }
+                item {
+                    RatingAndDistanceRow(
+                        rate = detail?.rate,
+                        reviewCount = detail?.reviewCount,
+                        currentDistance = currentDistance
+                    )
+                }
 
-            // Số chỗ trống
-            item {
-                AvailableSlotBox(available = detail?.available)
-            }
+                item {
+                    AvailableSlotBox(available = detail?.available)
+                }
 
-            // Thông tin chi tiết
-            item {
-                Section(title = "Thông tin chi tiết") {
-                    Text("Địa chỉ: ${detail?.address}")
-                    Text("Thời gian hoạt động: 24/7")
+                item {
+                    Section(title = "Thông tin chi tiết") {
+                        Text("Địa chỉ: ${detail?.address}")
+                        Text("Thời gian hoạt động: 24/7")
+                    }
+                }
+
+                item {
+                    PriceSection(detail, viewModel)
+                }
+
+                item {
+                    ActionButtons(
+                        event1 = { viewModel.onNavigateClick() },
+                        event2 = { viewModel.showBookingForm() },
+                        text1 = "CHỈ ĐƯỜNG",
+                        text2 = "ĐẶT CHỖ"
+                    )
                 }
             }
 
-            // Bảng giá
-            item {
-                PriceSection(detail, viewModel)
+            if (isShowBookingForm) {
+                item {
+                    BookingForm(
+                        licensePlate = licensePlate,
+                        onLicensePlateChange = viewModel::onLicensePlateChange,
+                        selectedDate = selectedDate,
+                        onDateChange = viewModel::onDateChange,
+                        selectedTime = selectedTime,
+                        onTimeChange = viewModel::onTimeChange,
+                        duration = duration,
+                        onDurationChange = viewModel::onDurationChange,
+                        viewModel = viewModel
+                    )
+                }
+                item {
+                    Section(title = stringResource(R.string.section_estimated_cost)) {
+                        PriceRow(
+                            stringResource(R.string.total_fee),
+                            viewModel.formatCurrency(
+                                priceInfo?.get("totalFee")?.toBigDecimal()
+                            ) + "đ"
+                        )
+                        PriceRow(
+                            stringResource(R.string.label_deposit),
+                            viewModel.formatCurrency(
+                                priceInfo?.get("depositFee")?.toBigDecimal()
+                            ) + "đ"
+                        )
+                    }
+                }
+                item {
+                    ActionButtons(
+                        event1 = { viewModel.hideBookingForm() },
+                        event2 = { viewModel.onConfirm(detail?.id!!) },
+                        text1 = "HỦY",
+                        text2 = if (isConfirm) "THANH TOÁN" else "XÁC NHẬN"
+                    )
+                }
             }
 
-            // Nút hành động
-            item {
-                ActionButtons(
-                    onNavigate = { viewModel.onNavigateClick() },
-                    onBook = { viewModel.onBookClick() }
-                )
-            }
-            item {
-                BookingForm()
-            }
+
             // Tiện ích
 //            item {
 //                Section(title = "Tiện ích & Dịch vụ") {
@@ -322,7 +321,7 @@ private fun PriceSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Giá mặc định
+
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -335,7 +334,6 @@ private fun PriceSection(
                 )
             }
 
-            // Giá theo khung giờ
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -394,26 +392,17 @@ private fun TimePriceTable(
 
 @Composable
 private fun ActionButtons(
-    onNavigate: () -> Unit,
-    onBook: () -> Unit
+    event1: () -> Unit,
+    event2: () -> Unit,
+    text1: String,
+    text2: String
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Button(
-            onClick = onNavigate,
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF2696EB),
-                contentColor = Color.White
-            )
-        ) {
-            Text("CHỈ ĐƯỜNG")
-        }
-
         OutlinedButton(
-            onClick = onBook,
+            onClick = event1,
             modifier = Modifier.weight(1f),
             border = BorderStroke(1.dp, Color(0xFF2696EB)),
             colors = ButtonDefaults.outlinedButtonColors(
@@ -421,7 +410,17 @@ private fun ActionButtons(
                 contentColor = Color(0xFF2696EB)
             )
         ) {
-            Text("ĐẶT CHỖ")
+            Text(text1)
+        }
+        Button(
+            onClick = event2,
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF2696EB),
+                contentColor = Color.White
+            )
+        ) {
+            Text(text2)
         }
     }
 }

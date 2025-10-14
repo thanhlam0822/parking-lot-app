@@ -1,6 +1,4 @@
-package com.example.parkinglot.dto.parking_lot.booking
-
-import java.time.LocalDateTime
+package com.example.parkinglot.dto.response.parking_lot.booking
 
 data class BookingTicketDto(
     val timeStartOrder: String,

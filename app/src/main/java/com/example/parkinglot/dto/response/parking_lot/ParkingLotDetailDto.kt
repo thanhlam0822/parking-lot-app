@@ -1,6 +1,6 @@
-package com.example.parkinglot.dto.parking_lot
+package com.example.parkinglot.dto.response.parking_lot
 
-import com.example.parkinglot.dto.parking_lot.price_block.PriceBlockDto
+import com.example.parkinglot.dto.response.parking_lot.price_block.PriceBlockDto
 import java.math.BigDecimal
 
 data class ParkingLotDetailDto(
