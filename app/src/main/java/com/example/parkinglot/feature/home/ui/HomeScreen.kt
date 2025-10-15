@@ -1,6 +1,6 @@
 package com.example.parkinglot.feature.home.ui
 
-import android.net.Uri
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -9,16 +9,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.NavController
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import com.example.parkinglot.feature.home.ui.view_model.HomeViewModel
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
 
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen() {
     val context = LocalContext.current
     val apiKey = "Cs8R7rulVprLdlXEsfWl"
     val styleUrl = "https://api.maptiler.com/maps/streets-v2/style.json?key=$apiKey"
@@ -64,10 +64,16 @@ fun HomeScreen(navController: NavController) {
         )
         LaunchedEffect(Unit) {
             detailDialogViewModel.openUrlEvent.collect { url ->
-                val encoded = Uri.encode(url)
-                navController.navigate("webview?url=$encoded")
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.startActivity(intent)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
+
     }
 }
 
