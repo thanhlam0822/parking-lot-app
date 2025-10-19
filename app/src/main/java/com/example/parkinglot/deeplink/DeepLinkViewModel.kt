@@ -7,13 +7,18 @@ import androidx.navigation.NavController
 import com.example.parkinglot.api.ApiClient
 import com.example.parkinglot.core.navigation.NavRoutes
 import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.BookingPaymentTransactionDto
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class DeepLinkViewModel : ViewModel() {
     private val _paymentResult = MutableStateFlow<BookingPaymentTransactionDto?>(null)
     val paymentResult = _paymentResult.asStateFlow()
+
+    private val _navigationEvent = MutableSharedFlow<String>()
+    val navigationEvent = _navigationEvent.asSharedFlow()
     fun handle(intent: Intent, navController: NavController) {
         navController.navigate(NavRoutes.Main.route)
         intent.data?.let { uri ->
@@ -31,12 +36,18 @@ class DeepLinkViewModel : ViewModel() {
         if (response.isSuccessful) {
             _paymentResult.value = response.body()
         } else {
-            // xử lý lỗi nếu cần
             _paymentResult.value = null
         }
     }
 
-    fun navigateToTicketDetail(navController: NavController) {
-        navController.navigate(NavRoutes.BookingTicket.route)
+    fun navigateToTicketDetail() {
+        viewModelScope.launch {
+            dismissPaymentResult()
+            _navigationEvent.emit(NavRoutes.Main.route + "?targetTab=${NavRoutes.BookingTicket.route}")
+        }
+    }
+
+    fun dismissPaymentResult() {
+        _paymentResult.value = null
     }
 }

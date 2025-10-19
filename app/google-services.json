@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "533435942893",
+    "project_id": "parking-lot-app-62d18",
+    "storage_bucket": "parking-lot-app-62d18.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:533435942893:android:73e9e944984cd6c37f49e4",
+        "android_client_info": {
+          "package_name": "com.example.parkinglot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEnclsqIWgangkAeD4cGBz99sHO60zQ4k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

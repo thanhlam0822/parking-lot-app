@@ -41,6 +41,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.toColorInt
 import androidx.navigation.NavController
 import com.example.parkinglot.R
+import com.example.parkinglot.core.navigation.safeNavigate
 import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.BookingPaymentTransactionDto
 import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.PaymentStatus
 import com.example.parkinglot.utils.FormatUtils.formatCurrency
@@ -67,16 +68,15 @@ fun HandleDeepLink(intent: Intent, navController: NavController, viewModel: Deep
 fun PaymentResultDialog(
     paymentResult: BookingPaymentTransactionDto?,
     navController: NavController,
-    viewModel: DeepLinkViewModel
+    viewModel: DeepLinkViewModel,
 ) {
-    Dialog(onDismissRequest = {}) {
+    Dialog(onDismissRequest = { viewModel.dismissPaymentResult() }) {
         Surface(
             shape = RoundedCornerShape(16.dp),
             tonalElevation = 4.dp,
             modifier = Modifier
                 .fillMaxWidth()
         ) {
-
             PaymentResultContent(paymentResult, navController, viewModel)
         }
     }
@@ -91,7 +91,7 @@ fun PaymentResultContent(
     val paymentStatus = paymentResult?.paymentStatus
     when (paymentStatus) {
         PaymentStatus.SUCCESS -> PaymentSuccess(paymentResult, navController, viewModel)
-        PaymentStatus.PENDING -> PaymentPending()
+        PaymentStatus.PENDING -> PaymentPending(viewModel)
         PaymentStatus.FAILED -> PaymentFailed()
         else -> Text(stringResource(R.string.undefine_payment_status))
     }
@@ -103,6 +103,14 @@ fun PaymentSuccess(
     navController: NavController,
     viewModel: DeepLinkViewModel
 ) {
+    val navigationEvent = viewModel.navigationEvent
+
+    LaunchedEffect(Unit) {
+        navigationEvent.collect { route ->
+            navController.safeNavigate(route)
+        }
+    }
+
     Card(
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(8.dp),
@@ -153,7 +161,7 @@ fun PaymentSuccess(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = { viewModel.navigateToTicketDetail(navController) },
+                onClick = { viewModel.navigateToTicketDetail() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(40.dp),
@@ -170,7 +178,7 @@ fun PaymentSuccess(
 }
 
 @Composable
-fun PaymentPending() {
+fun PaymentPending(viewModel: DeepLinkViewModel) {
     Card(
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(8.dp),
@@ -206,7 +214,7 @@ fun PaymentPending() {
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
-                onClick = { /* TODO */ },
+                onClick = { viewModel.dismissPaymentResult() },
                 modifier = Modifier
                     .fillMaxWidth(0.5f)
                     .height(40.dp),
