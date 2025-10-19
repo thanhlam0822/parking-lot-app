@@ -54,6 +54,7 @@ import com.example.parkinglot.R
 import com.example.parkinglot.components.Section
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
+import com.example.parkinglot.utils.FormatUtils.formatCurrency
 
 @Composable
 fun ParkingLotDetailDialog(
@@ -206,13 +207,13 @@ fun ParkingLotDialogContent(
                     Section(title = stringResource(R.string.section_estimated_cost)) {
                         PriceRow(
                             stringResource(R.string.total_fee),
-                            viewModel.formatCurrency(
+                            formatCurrency(
                                 priceInfo?.get("totalFee")?.toBigDecimal()
                             ) + "đ"
                         )
                         PriceRow(
                             stringResource(R.string.label_deposit),
-                            viewModel.formatCurrency(
+                            formatCurrency(
                                 priceInfo?.get("depositFee")?.toBigDecimal()
                             ) + "đ"
                         )
@@ -329,7 +330,7 @@ private fun PriceSection(
                 Text("Giá mặc định", fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "${viewModel.formatCurrency(detail?.priceDefault)}đ / giờ",
+                    "${formatCurrency(detail?.priceDefault)}đ / giờ",
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -381,7 +382,7 @@ private fun TimePriceTable(
         ) {
             detail?.priceBlocks?.forEach { block ->
                 Text(
-                    text = "${viewModel.formatCurrency(block.priceUnit)}đ",
+                    text = "${formatCurrency(block.priceUnit)}đ",
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 4.dp)
                 )

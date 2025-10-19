@@ -15,8 +15,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -64,12 +62,6 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
 
     private val _isDurationValid = MutableStateFlow(true)
     val isDurationValid: StateFlow<Boolean> = _isDurationValid
-
-    fun formatCurrency(value: BigDecimal?): String {
-        if (value == null) return "0"
-        val formatter = NumberFormat.getNumberInstance(Locale("vi", "VN"))
-        return formatter.format(value)
-    }
 
     fun onNavigateClick() {
 

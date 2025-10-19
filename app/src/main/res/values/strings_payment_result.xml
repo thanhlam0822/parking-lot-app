@@ -1,0 +1,5 @@
+<resources>
+    <string name="undefine_payment_status">Không xác định trạng thái thanh toán</string>
+    <string name="success_payment_title">Thanh toán thành công!</string>
+    <string name="success_payment_subtitle">Giao dịch của bạn đã hoàn tất.</string>
+</resources>
