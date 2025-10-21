@@ -11,8 +11,8 @@ object ApiClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-//    private const val BASE_URL = "http://10.0.2.2:8088/"
-    private const val BASE_URL = "https://df548fb3306a.ngrok-free.app/"
+    private const val BASE_URL = "http://10.0.2.2:8088/"
+//    private const val BASE_URL = "https://d78d601e450d.ngrok-free.app/"
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
