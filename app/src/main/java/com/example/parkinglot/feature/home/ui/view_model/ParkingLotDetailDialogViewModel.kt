@@ -6,6 +6,7 @@ import android.location.Location
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.parkinglot.api.ApiClient
+import com.example.parkinglot.dto.RouteRequest
 import com.example.parkinglot.dto.request.price_block.GetPriceInfoRequestDto
 import com.example.parkinglot.dto.request.vnpay.CreateDepositDto
 import com.google.android.gms.location.LocationServices
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -62,10 +64,9 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
 
     private val _isDurationValid = MutableStateFlow(true)
     val isDurationValid: StateFlow<Boolean> = _isDurationValid
+    private val _route = MutableStateFlow<List<LatLng>>(emptyList())
+    val route: StateFlow<List<LatLng>> = _route
 
-    fun onNavigateClick() {
-
-    }
 
     fun formatTimeRange(start: LocalTime?, end: LocalTime?): String {
         if (start == null || end == null) return ""
@@ -240,5 +241,57 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
 
     fun isDurationValid(value: Int?): Boolean {
         return value != null && value > 0
+    }
+
+    fun loadRoute(start: LatLng, end: LatLng) {
+        viewModelScope.launch {
+            try {
+                val response = ApiClient.valhallaApi.getRoute(
+                    RouteRequest(
+                        locations = listOf(
+                            com.example.parkinglot.dto.Location(start.latitude, start.longitude),
+                            com.example.parkinglot.dto.Location(end.latitude, end.longitude)
+                        )
+                    )
+                )
+                val shape = response.body()?.trip?.legs?.firstOrNull()?.shape ?: ""
+                val decoded = decodeValhallaShape(shape)
+                _route.value = decoded
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun decodeValhallaShape(encoded: String): List<LatLng> {
+        val coordinates = mutableListOf<LatLng>()
+        var index = 0
+        var lat = 0
+        var lng = 0
+        while (index < encoded.length) {
+            var b: Int
+            var shift = 0
+            var result = 0
+            do {
+                b = encoded[index++].code - 63
+                result = result or (b and 0x1f shl shift)
+                shift += 5
+            } while (b >= 0x20)
+            val dlat = if (result and 1 != 0) (result shr 1).inv() else result shr 1
+            lat += dlat
+
+            shift = 0
+            result = 0
+            do {
+                b = encoded[index++].code - 63
+                result = result or (b and 0x1f shl shift)
+                shift += 5
+            } while (b >= 0x20)
+            val dlng = if (result and 1 != 0) (result shr 1).inv() else result shr 1
+            lng += dlng
+
+            coordinates.add(LatLng(lat / 1E6, lng / 1E6))
+        }
+        return coordinates
     }
 }

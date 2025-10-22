@@ -55,13 +55,16 @@ import com.example.parkinglot.components.Section
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
 import com.example.parkinglot.utils.FormatUtils.formatCurrency
+import org.maplibre.android.geometry.LatLng
 
 @Composable
 fun ParkingLotDetailDialog(
     detail: ParkingLotDetailDto?,
     detailDialogLoading: Boolean,
     onDismiss: () -> Unit,
-    viewModel: ParkingLotDetailDialogViewModel = viewModel()
+    viewModel: ParkingLotDetailDialogViewModel = viewModel(),
+    userLocation: LatLng?,
+    closeDialog: () -> Unit
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -81,8 +84,9 @@ fun ParkingLotDetailDialog(
             ) {
                 ParkingLotDialogContent(
                     detail = detail,
-                    viewModel = viewModel
-
+                    viewModel = viewModel,
+                    userLocation = userLocation,
+                    closeDialog = closeDialog
                 )
                 if (detailDialogLoading) {
                     LoadingOverlay()
@@ -106,7 +110,9 @@ private fun LoadingOverlay() {
 @Composable
 fun ParkingLotDialogContent(
     detail: ParkingLotDetailDto?,
-    viewModel: ParkingLotDetailDialogViewModel = viewModel()
+    viewModel: ParkingLotDetailDialogViewModel = viewModel(),
+    userLocation: LatLng?,
+    closeDialog: () -> Unit
 ) {
 
     var currentDistance by remember { mutableDoubleStateOf(0.0) }
@@ -181,7 +187,18 @@ fun ParkingLotDialogContent(
 
                 item {
                     ActionButtons(
-                        event1 = { viewModel.onNavigateClick() },
+                        event1 = {
+                            userLocation?.let { location ->
+                                closeDialog()
+                                viewModel.loadRoute(
+                                    LatLng(location.latitude, location.longitude),
+                                    LatLng(
+                                        detail?.latitude?.toDouble() ?: 0.0,
+                                        detail?.longitude?.toDouble() ?: 0.0
+                                    )
+                                )
+                            }
+                        },
                         event2 = { viewModel.showBookingForm() },
                         text1 = "CHỈ ĐƯỜNG",
                         text2 = "ĐẶT CHỖ"

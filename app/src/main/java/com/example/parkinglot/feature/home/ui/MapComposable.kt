@@ -1,6 +1,7 @@
 package com.example.parkinglot.feature.home.ui
 
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import org.maplibre.android.MapLibre
 import org.maplibre.android.annotations.IconFactory
 import org.maplibre.android.annotations.MarkerOptions
+import org.maplibre.android.annotations.PolylineOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -37,13 +39,21 @@ import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.LineString
+import org.maplibre.geojson.Point
 
 @Composable
 fun MapComposable(
     styleUrl: String,
     userLocation: LatLng?,
     parkingLots: List<ParkingLotDto>,
-    onMarkerClick: (ParkingLotDto) -> Unit
+    onMarkerClick: (ParkingLotDto) -> Unit,
+    route: List<LatLng>
 ) {
     val context = LocalContext.current
     MapLibre.getInstance(context)
@@ -90,6 +100,22 @@ fun MapComposable(
                             locationComponent.isLocationComponentEnabled = true
                             locationComponent.cameraMode = CameraMode.TRACKING
                             locationComponent.renderMode = RenderMode.COMPASS
+                            if (style.getSource("route-source") == null) {
+                                val routeSource = GeoJsonSource(
+                                    "route-source",
+                                    FeatureCollection.fromFeatures(arrayOf())
+                                )
+                                style.addSource(routeSource)
+
+                                val lineLayer = LineLayer("route-layer", "route-source").apply {
+                                    setProperties(
+                                        PropertyFactory.lineColor("#007AFF"),
+                                        PropertyFactory.lineWidth(5f)
+                                    )
+                                }
+
+                                style.addLayer(lineLayer)
+                            }
                         }
                     }
                 }
@@ -135,7 +161,7 @@ fun MapComposable(
                 if (clicked != null) {
                     onMarkerClick(clicked)
                 }
-                true;
+                true
             }
         }
     }
@@ -147,6 +173,28 @@ fun MapComposable(
                     CameraPosition.Builder()
                         .target(userLocation)
                         .zoom(12.0)
+                        .build()
+                ), 2000
+            )
+        }
+    }
+
+    LaunchedEffect(route, mapLibreMap) {
+        if (route.isNotEmpty() && mapLibreMap != null) {
+            mapLibreMap?.getStyle()?.getSourceAs<GeoJsonSource>("route-source")?.setGeoJson(
+                FeatureCollection.fromFeature(
+                    Feature.fromGeometry(
+                        LineString.fromLngLats(
+                            route.map { Point.fromLngLat(it.longitude, it.latitude) }
+                        )
+                    )
+                )
+            )
+            mapLibreMap?.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(userLocation)
+                        .zoom(16.0)
                         .build()
                 ), 2000
             )

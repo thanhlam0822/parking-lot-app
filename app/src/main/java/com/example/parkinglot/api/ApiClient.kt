@@ -12,8 +12,9 @@ object ApiClient {
     }
 
     private const val BASE_URL = "http://10.0.2.2:8088/"
-//    private const val BASE_URL = "https://d78d601e450d.ngrok-free.app/"
 
+    //    private const val BASE_URL = "https://d78d601e450d.ngrok-free.app/"
+    private const val VALHALLA_BASE_URL = "http://10.0.2.2:8002/"
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -28,6 +29,16 @@ object ApiClient {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
+
+    private val valhallaRetrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(VALHALLA_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
     val parkingLotApi: ParkingLotApi by lazy { retrofit.create(ParkingLotApi::class.java) }
     val vnpayApi: VnpayApi by lazy { retrofit.create(VnpayApi::class.java) }
+    val valhallaApi: ValhallaApi by lazy { valhallaRetrofit.create(ValhallaApi::class.java) }
 }

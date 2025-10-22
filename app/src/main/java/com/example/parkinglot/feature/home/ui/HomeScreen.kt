@@ -34,7 +34,7 @@ fun HomeScreen() {
     val parkingLots by viewModel.parkingLots.collectAsState()
     val parkingLotDetail by viewModel.parkingLotDetail.collectAsState()
     val detailDialogLoading by viewModel.detailDialogLoading.collectAsState()
-
+    val route by detailDialogViewModel.route.collectAsState()
     LaunchedEffect(Unit) {
         viewModel.fetchCurrentLocation()
     }
@@ -52,15 +52,17 @@ fun HomeScreen() {
         onMarkerClick = { parkingLot ->
             selectedParkingLot = parkingLot
             viewModel.getParkingLotDetail(parkingLot.id!!)
-        }
+        },
+        route
     )
-
     if (selectedParkingLot != null) {
         ParkingLotDetailDialog(
             detail = parkingLotDetail,
             detailDialogLoading = detailDialogLoading,
             onDismiss = { selectedParkingLot = null },
-            viewModel = detailDialogViewModel
+            viewModel = detailDialogViewModel,
+            userLocation = userLocation,
+            closeDialog = { selectedParkingLot = null }
         )
         LaunchedEffect(Unit) {
             detailDialogViewModel.openUrlEvent.collect { url ->
