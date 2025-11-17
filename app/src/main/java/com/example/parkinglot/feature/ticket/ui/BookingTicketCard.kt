@@ -30,12 +30,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun BookingTicketCard(ticket: BookingTicketDto) {
+fun BookingTicketCard(ticket: BookingTicketDto, navController: NavController) {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
     val outputFormatter = DateTimeFormatter.ofPattern("HH:mm, dd 'tháng' MM, yyyy")
 
@@ -60,7 +63,7 @@ fun BookingTicketCard(ticket: BookingTicketDto) {
     ) {
         DateColumn(day, month, year)
         Spacer(modifier = Modifier.width(8.dp))
-        TicketInfoColumn(ticket, formattedStart, formattedEnd)
+        TicketInfoColumn(ticket, formattedStart, formattedEnd, navController)
     }
 }
 
@@ -90,7 +93,8 @@ private fun DateColumn(day: String, month: String, year: String) {
 private fun TicketInfoColumn(
     ticket: BookingTicketDto,
     formattedStart: String,
-    formattedEnd: String
+    formattedEnd: String,
+    navController: NavController
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(ticket.name, color = Color.White, fontWeight = FontWeight.Bold)
@@ -104,6 +108,15 @@ private fun TicketInfoColumn(
                 Color(0xFF2DC275),
                 onClick = {
                     Log.d("StatusTag", "Vé điện tử clicked!")
+                })
+            StatusTag(
+                "Vị trí slot đỗ",
+                Color(0xFFA5C7EC),
+                Color.Black,
+                onClick = {
+                    val url = "http://192.168.0.107:5173/parking-graph-editor?isOnMobile=true"
+                    val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
+                    navController.navigate("webview?url=$encodedUrl")
                 })
         }
 

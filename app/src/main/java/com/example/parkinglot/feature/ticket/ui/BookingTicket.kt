@@ -18,10 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.example.parkinglot.feature.ticket.view_model.BookingTicketViewModel
 
 @Composable
-fun BookingTicketScreen() {
+fun BookingTicketScreen(navController: NavController) {
     val viewModel: BookingTicketViewModel = viewModel()
     val currentTab by viewModel.currentTab.collectAsState()
     val bookingTickets by viewModel.bookingTickets.collectAsState()
@@ -30,7 +31,9 @@ fun BookingTicketScreen() {
         viewModel.setTab(1)
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(8.dp)) {
         TabRow(selectedTabIndex = currentTab - 1) {
             listOf("Active", "Hoàn thành", "Đã huỷ").forEachIndexed { index, title ->
                 Tab(
@@ -48,7 +51,7 @@ fun BookingTicketScreen() {
             modifier = Modifier.fillMaxSize()
         ) {
             items(bookingTickets) { booking ->
-                BookingTicketCard(booking)
+                BookingTicketCard(booking, navController)
             }
         }
     }

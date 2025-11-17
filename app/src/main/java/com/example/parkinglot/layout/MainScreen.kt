@@ -5,12 +5,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.parkinglot.components.BottomNavBar
 import com.example.parkinglot.core.navigation.NavRoutes
 import com.example.parkinglot.feature.home.ui.HomeScreen
+import com.example.parkinglot.feature.home.ui.ParkingDirectionWebView
 import com.example.parkinglot.feature.ticket.ui.BookingTicketScreen
 
 @Composable
@@ -45,7 +48,14 @@ fun MainScreen(targetTab: String?) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(NavRoutes.Home.route) { HomeScreen() }
-            composable(NavRoutes.BookingTicket.route) { BookingTicketScreen() }
+            composable(NavRoutes.BookingTicket.route) { BookingTicketScreen(innerNavController) }
+            composable(
+                route = "webview?url={url}",
+                arguments = listOf(navArgument("url") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val url = backStackEntry.arguments?.getString("url") ?: ""
+                ParkingDirectionWebView(url)
+            }
 //            composable(NavRoutes.Settings.route) { SettingsScreen() }
         }
     }

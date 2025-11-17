@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import com.example.parkinglot.feature.home.ui.view_model.HomeViewModel
 import com.example.parkinglot.feature.home.ui.view_model.ParkingLotDetailDialogViewModel
+import org.maplibre.android.geometry.LatLng
 
 @Composable
 fun HomeScreen() {
@@ -42,6 +43,11 @@ fun HomeScreen() {
     LaunchedEffect(userLocation) {
         userLocation?.let {
             viewModel.getNearestParkingLots(it.latitude, it.longitude)
+            detailDialogViewModel
+                .startNavigation(
+                    LatLng(it.latitude, it.longitude),
+                    LatLng(21.044917, 105.848032)
+                )
         }
     }
 
@@ -75,7 +81,6 @@ fun HomeScreen() {
                 }
             }
         }
-
     }
 }
 

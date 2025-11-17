@@ -9,12 +9,19 @@ import com.example.parkinglot.api.ApiClient
 import com.example.parkinglot.dto.RouteRequest
 import com.example.parkinglot.dto.request.price_block.GetPriceInfoRequestDto
 import com.example.parkinglot.dto.request.vnpay.CreateDepositDto
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
 import java.time.Instant
@@ -23,6 +30,11 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewModel(application) {
     private val fusedLocationClient =
@@ -66,8 +78,7 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
     val isDurationValid: StateFlow<Boolean> = _isDurationValid
     private val _route = MutableStateFlow<List<LatLng>>(emptyList())
     val route: StateFlow<List<LatLng>> = _route
-
-
+    private val RE_ROUTE_DISTANCE_METERS = 30.0
     fun formatTimeRange(start: LocalTime?, end: LocalTime?): String {
         if (start == null || end == null) return ""
         val startFormatted = start.format(timeFormatter)
@@ -294,4 +305,54 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
         }
         return coordinates
     }
+
+    @SuppressLint("MissingPermission")
+    fun getLocationUpdates(intervalMs: Long = 2000L): Flow<LatLng> = callbackFlow {
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMs).build()
+
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                for (loc in result.locations) {
+                    trySend(LatLng(loc.latitude, loc.longitude))
+                }
+            }
+        }
+
+        fusedLocationClient.requestLocationUpdates(request, callback, null)
+
+        awaitClose { fusedLocationClient.removeLocationUpdates(callback) }
+    }
+
+    fun startNavigation(start: LatLng, end: LatLng) {
+        viewModelScope.launch {
+//            loadRoute(start, end)
+
+            getLocationUpdates().collectLatest { location ->
+//                _userLocation.value = location
+
+                if (isOffRoute(location, _route.value)) {
+                    loadRoute(location, end)
+                }
+            }
+        }
+    }
+
+    private fun isOffRoute(current: LatLng, route: List<LatLng>): Boolean {
+        if (route.isEmpty()) return false
+        val minDist = route.minOf { distanceBetween(current, it) }
+        return minDist > RE_ROUTE_DISTANCE_METERS
+    }
+
+    private fun distanceBetween(a: LatLng, b: LatLng): Double {
+        val R = 6371000.0 // Earth radius
+        val dLat = Math.toRadians(b.latitude - a.latitude)
+        val dLon = Math.toRadians(b.longitude - a.longitude)
+        val lat1 = Math.toRadians(a.latitude)
+        val lat2 = Math.toRadians(b.latitude)
+        val aVal = sin(dLat / 2).pow(2.0) + sin(dLon / 2).pow(2.0) * cos(lat1) * cos(lat2)
+        val c = 2 * atan2(sqrt(aVal), sqrt(1 - aVal))
+        return R * c
+    }
+
+
 }
