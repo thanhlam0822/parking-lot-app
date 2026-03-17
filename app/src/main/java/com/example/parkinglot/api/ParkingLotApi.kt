@@ -2,6 +2,7 @@ package com.example.parkinglot.api
 
 import com.example.parkinglot.dto.PageResponse
 import com.example.parkinglot.dto.request.price_block.GetPriceInfoRequestDto
+import com.example.parkinglot.dto.request.vnpay.CreateDepositDto
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDetailDto
 import com.example.parkinglot.dto.response.parking_lot.ParkingLotDto
 import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
@@ -35,4 +36,7 @@ interface ParkingLotApi {
     suspend fun getPriceInfoWhenBooking(
         @Body body: GetPriceInfoRequestDto
     ): Response<Map<String, Double>>
+
+    @POST("parking-lot-service/booking/book-parking-lot")
+    suspend fun bookParkingLot(@Body request: CreateDepositDto): Response<String>
 }

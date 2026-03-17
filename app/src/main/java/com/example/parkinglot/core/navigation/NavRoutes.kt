@@ -11,8 +11,8 @@ sealed class NavRoutes(val route: String, val label: String, val icon: ImageVect
     object Home : NavRoutes("home", "Home", Icons.Default.Home)
     object Main : NavRoutes("main", "Main", Icons.Default.Home)
     object BookingTicket :
-        NavRoutes("booking_ticket", "Booking Ticket", Icons.Default.ConfirmationNumber)
+        NavRoutes("booking_ticket", "Vé của tôi", Icons.Default.ConfirmationNumber)
 
     object TicketDetail :
-        NavRoutes("ticket_detail", "Ticket Detail", null);
+        NavRoutes("ticket_detail", "Chi tiết vé", null);
 }

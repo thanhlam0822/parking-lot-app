@@ -20,7 +20,7 @@ class BookingTicketViewModel : ViewModel() {
             when (tab) {
                 1 -> "SUCCESS"
                 2 -> "COMPLETED"
-                else -> "CANCELLED"
+                else -> "CANCEL"
             }
         )
     }

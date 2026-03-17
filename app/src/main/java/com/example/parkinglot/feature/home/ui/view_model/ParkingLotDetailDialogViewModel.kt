@@ -181,7 +181,6 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
     suspend fun startDeposit(parkingLotId: Long) {
         try {
             val request = CreateDepositDto(
-                amount = _priceInfo.value?.getValue("depositFee")?.toLong()!!,
                 duration = _duration.value,
                 parkingLotId = parkingLotId,
                 licensePlate = _licensePlate.value,
@@ -191,9 +190,9 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
                     _selectedTime.value
                 ),
             )
-            val response = ApiClient.vnpayApi.startDeposit(request)
+            val response = ApiClient.parkingLotApi.bookParkingLot(request)
             if (response.isSuccessful) {
-                val url = response.body()?.data
+                val url = response.body()
                 if (!url.isNullOrBlank()) {
                     _openUrlEvent.emit(url)
                 }

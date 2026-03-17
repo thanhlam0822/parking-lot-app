@@ -1,6 +1,5 @@
 package com.example.parkinglot.feature.ticket.ui
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +35,22 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+
+private enum class TicketStatusUi {
+    Active,
+    Completed,
+    Cancel
+}
+
+private fun String?.toTicketStatusUi(): TicketStatusUi {
+    return when (this?.trim()?.lowercase()) {
+        "active" -> TicketStatusUi.Active
+        "success" -> TicketStatusUi.Active
+        "completed", "complete", "done" -> TicketStatusUi.Completed
+        "cancel", "canceled", "cancelled" -> TicketStatusUi.Cancel
+        else -> TicketStatusUi.Active
+    }
+}
 
 @Composable
 fun BookingTicketCard(ticket: BookingTicketDto, navController: NavController) {
@@ -96,28 +111,39 @@ private fun TicketInfoColumn(
     formattedEnd: String,
     navController: NavController
 ) {
+    val statusUi = ticket.status.toTicketStatusUi()
+    val statusLabel = when (statusUi) {
+        TicketStatusUi.Active -> "Đang hoạt động"
+        TicketStatusUi.Completed -> "Hoàn thành"
+        TicketStatusUi.Cancel -> "Đã hủy"
+    }
+    val statusBgColor = when (statusUi) {
+        TicketStatusUi.Active -> Color(0xFF2DC275)
+        TicketStatusUi.Completed -> Color(0xFFA5C7EC)
+        TicketStatusUi.Cancel -> Color(0xFFFF6B6B)
+    }
+    val statusTextColor = Color.Black
+
+    val showSlotLocation = statusUi == TicketStatusUi.Active
+
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(ticket.name, color = Color.White, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatusTag("Thành công", Color(0xFF2DC275), Color.Black)
-            StatusTag(
-                "Vé điện tử",
-                Color(0xFF38383D),
-                Color(0xFF2DC275),
-                onClick = {
-                    Log.d("StatusTag", "Vé điện tử clicked!")
-                })
-            StatusTag(
-                "Vị trí slot đỗ",
-                Color(0xFFA5C7EC),
-                Color.Black,
-                onClick = {
-                    val url = "http://192.168.0.107:5173/parking-graph-editor?isOnMobile=true"
-                    val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
-                    navController.navigate("webview?url=$encodedUrl")
-                })
+            StatusTag(statusLabel, statusBgColor, statusTextColor)
+            if (showSlotLocation) {
+                StatusTag(
+                    "Vị trí slot đỗ",
+                    Color(0xFFA5C7EC),
+                    Color.Black,
+                    onClick = {
+                        val url = "http://192.168.124.111:5173/parking-graph-editor?isOnMobile=true"
+                        val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
+                        navController.navigate("webview?url=$encodedUrl")
+                    }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
