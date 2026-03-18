@@ -19,6 +19,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -48,6 +49,7 @@ import java.text.SimpleDateFormat
 import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 @Composable
 fun BookingForm(
@@ -85,6 +87,7 @@ fun BookingForm(
                     label = stringResource(R.string.label_start_time),
                     value = selectedTime,
                     onValueChange = onTimeChange,
+                    selectedDateMillis = selectedDate,
                     viewModel = viewModel
                 )
 
@@ -193,7 +196,20 @@ fun DatePickerField(
 
 @Composable
 fun DatePickerModal(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
-    val datePickerState = rememberDatePickerState()
+    val todayUtcMillis = remember {
+        val now = System.currentTimeMillis()
+        TimeUnit.DAYS.toMillis(TimeUnit.MILLISECONDS.toDays(now))
+    }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = todayUtcMillis,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val day = TimeUnit.MILLISECONDS.toDays(utcTimeMillis)
+                val todayDay = TimeUnit.MILLISECONDS.toDays(todayUtcMillis)
+                return day == todayDay
+            }
+        }
+    )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -220,11 +236,21 @@ fun TimePickerField(
     label: String,
     value: LocalTime?,
     onValueChange: (LocalTime?) -> Unit,
+    selectedDateMillis: Long?,
     viewModel: ParkingLotDetailDialogViewModel
 ) {
     var showPicker by remember { mutableStateOf(false) }
     val timeState = rememberTimePickerState(is24Hour = true)
     val isTimeValid by viewModel.isTimeValid.collectAsState()
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    fun isToday(millis: Long?): Boolean {
+        if (millis == null) return false
+        val day = TimeUnit.MILLISECONDS.toDays(millis)
+        val todayDay = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis())
+        return day == todayDay
+    }
+
     OutlinedTextField(
         value = value?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "",
         onValueChange = {},
@@ -238,9 +264,11 @@ fun TimePickerField(
                 if (upEvent != null) showPicker = true
             }
         },
-        isError = !isTimeValid,
+        isError = !isTimeValid || localError != null,
         supportingText = {
-            if (!isTimeValid)
+            if (localError != null) {
+                Text(localError!!, color = Color.Red)
+            } else if (!isTimeValid)
                 Text("Thời gian bắt đầu không được để trống", color = Color.Red)
         },
 
@@ -252,7 +280,13 @@ fun TimePickerField(
             onDismissRequest = { showPicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    onValueChange(LocalTime.of(timeState.hour, timeState.minute))
+                    val picked = LocalTime.of(timeState.hour, timeState.minute)
+                    if (isToday(selectedDateMillis) && picked.isBefore(LocalTime.now())) {
+                        localError = "Giờ bắt đầu phải từ thời điểm hiện tại trở đi"
+                        return@TextButton
+                    }
+                    localError = null
+                    onValueChange(picked)
                     showPicker = false
                 }) { Text(stringResource(R.string.action_confirm)) }
             },
