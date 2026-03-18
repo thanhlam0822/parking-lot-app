@@ -147,7 +147,7 @@ private fun TicketInfoColumn(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        InfoRow(icon = Icons.Default.QrCode, text = "Mã Order: ${ticket.code}")
+        InfoRow(icon = Icons.Default.QrCode, text = "Mã đặt chỗ: ${ticket.txnRef}")
         InfoRowTime(Icons.Default.AccessTime, formattedStart, formattedEnd)
         InfoRow(icon = Icons.Default.LocationOn, text = ticket.address)
     }

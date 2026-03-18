@@ -151,6 +151,7 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
                     getPriceInfoWhenBooking(parkingLotId)
                 } else {
                     startDeposit(parkingLotId)
+                    hideBookingForm()
                 }
             }
         }

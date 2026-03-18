@@ -61,6 +61,7 @@ fun HomeScreen() {
         },
         route
     )
+
     if (selectedParkingLot != null) {
         ParkingLotDetailDialog(
             detail = parkingLotDetail,
@@ -70,15 +71,17 @@ fun HomeScreen() {
             userLocation = userLocation,
             closeDialog = { selectedParkingLot = null }
         )
-        LaunchedEffect(Unit) {
-            detailDialogViewModel.openUrlEvent.collect { url ->
-                try {
-                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+    }
+
+    LaunchedEffect(Unit) {
+        detailDialogViewModel.openUrlEvent.collect { url ->
+            try {
+                selectedParkingLot = null
+                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

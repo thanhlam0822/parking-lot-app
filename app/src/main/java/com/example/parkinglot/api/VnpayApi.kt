@@ -2,7 +2,7 @@ package com.example.parkinglot.api
 
 import com.example.parkinglot.dto.request.vnpay.CreateDepositDto
 import com.example.parkinglot.dto.response.vnpay.VnPayResponse
-import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.BookingPaymentTransactionDto
+import com.example.parkinglot.dto.response.vnpay.payment_transaction.BookingPaymentTransactionDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET

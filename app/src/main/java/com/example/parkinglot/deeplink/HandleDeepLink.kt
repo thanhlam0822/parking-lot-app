@@ -42,8 +42,8 @@ import androidx.core.graphics.toColorInt
 import androidx.navigation.NavController
 import com.example.parkinglot.R
 import com.example.parkinglot.core.navigation.safeNavigate
-import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.BookingPaymentTransactionDto
-import com.example.parkinglot.dto.response.vnpay.booking_payment_transaction.PaymentStatus
+import com.example.parkinglot.dto.response.vnpay.payment_transaction.BookingPaymentTransactionDto
+import com.example.parkinglot.dto.response.vnpay.payment_transaction.PaymentStatus
 import com.example.parkinglot.utils.FormatUtils.formatCurrency
 
 @Composable
@@ -55,7 +55,12 @@ fun HandleDeepLink(intent: Intent, navController: NavController, viewModel: Deep
     LaunchedEffect(intent) {
         if (currentData != null && currentData != lastHandledData) {
             lastHandledData = currentData
-            viewModel.handle(intent, navController)
+            viewModel.handle(intent)
+        }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.navigationEvent.collect { route ->
+            navController.safeNavigate(route)
         }
     }
 
@@ -88,7 +93,7 @@ fun PaymentResultContent(
     navController: NavController,
     viewModel: DeepLinkViewModel
 ) {
-    val paymentStatus = paymentResult?.paymentStatus
+    val paymentStatus = paymentResult?.status
     when (paymentStatus) {
         PaymentStatus.SUCCESS -> PaymentSuccess(paymentResult, navController, viewModel)
         PaymentStatus.PENDING -> PaymentPending(viewModel)
@@ -152,7 +157,7 @@ fun PaymentSuccess(
                 color = Color.Black
             )
             Text(
-                "Tổng tiền: ${formatCurrency(paymentResult?.price)}",
+                "Tổng tiền: ${formatCurrency(paymentResult?.amount)}",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.Black
