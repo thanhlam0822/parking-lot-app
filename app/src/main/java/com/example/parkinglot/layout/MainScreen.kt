@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.parkinglot.components.BottomNavBar
 import com.example.parkinglot.core.navigation.NavRoutes
+import com.example.parkinglot.feature.account.ui.AccountScreen
 import com.example.parkinglot.feature.home.ui.HomeScreen
 import com.example.parkinglot.feature.home.ui.ParkingDirectionWebView
 import com.example.parkinglot.feature.ticket.ui.BookingTicketScreen
@@ -22,7 +23,8 @@ fun MainScreen(targetTab: String?) {
 
     val items = listOf(
         NavRoutes.Home,
-        NavRoutes.BookingTicket
+        NavRoutes.BookingTicket,
+        NavRoutes.Account
     )
 
     LaunchedEffect(targetTab) {
@@ -49,6 +51,7 @@ fun MainScreen(targetTab: String?) {
         ) {
             composable(NavRoutes.Home.route) { HomeScreen() }
             composable(NavRoutes.BookingTicket.route) { BookingTicketScreen(innerNavController) }
+            composable(NavRoutes.Account.route) { AccountScreen() }
             composable(
                 route = "webview?url={url}",
                 arguments = listOf(navArgument("url") { type = NavType.StringType })

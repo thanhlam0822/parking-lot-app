@@ -14,7 +14,7 @@ object ApiClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    private const val BASE_URL = "http://192.168.1.91:8088/"
+    private const val BASE_URL = "http://192.168.0.107:8088/"
     private const val VALHALLA_BASE_URL = "http://10.0.2.2:8002/"
 
     
