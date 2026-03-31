@@ -1,6 +1,7 @@
 // ApiClient.kt
 package com.example.parkinglot.api
 
+import com.example.parkinglot.constants.AppConfig
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -14,10 +15,7 @@ object ApiClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    private const val BASE_URL = "http://192.168.0.107:8088/"
-    private const val VALHALLA_BASE_URL = "http://10.0.2.2:8002/"
 
-    
     @Volatile
     private var token: String? = null
 
@@ -39,7 +37,7 @@ object ApiClient {
     }
 
     private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(authInterceptor)    
+        .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -48,7 +46,7 @@ object ApiClient {
 
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(AppConfig.BE_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(ScalarsConverterFactory.create())
             .addConverterFactory(GsonConverterFactory.create())
@@ -57,7 +55,7 @@ object ApiClient {
 
     private val valhallaRetrofit: Retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl(VALHALLA_BASE_URL)
+            .baseUrl(AppConfig.VALHALLA_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

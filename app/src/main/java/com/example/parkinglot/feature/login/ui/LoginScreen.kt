@@ -2,6 +2,7 @@ package com.example.parkinglot.feature.login.ui
 
 import android.util.Log
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -11,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -111,9 +113,13 @@ fun LoginScreen(
         Row {
             Text("Chưa có tài khoản?")
             Text(
-                "Đăng kí",
-                modifier = Modifier.padding(start = 8.dp),
-                color = Color(0xFF1A0DA8)
+                text = "Đăng ký",
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clickable {
+                        navController.navigate(NavRoutes.Register.route)
+                    },
+                color = Color(0xFF1A0DA8),
             )
         }
         Spacer(modifier = Modifier.height(10.dp))

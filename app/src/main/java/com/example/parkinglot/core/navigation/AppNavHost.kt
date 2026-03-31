@@ -1,5 +1,6 @@
 package com.example.parkinglot.core.navigation
 
+import com.example.parkinglot.feature.register.RegisterScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,6 +67,7 @@ fun AppNavHost(navController: NavHostController) {
                 val targetTab = backStackEntry.arguments?.getString("targetTab")
                 MainScreen(targetTab = targetTab)
             }
+            composable(NavRoutes.Register.route) { RegisterScreen(navController) }
         }
     }
 }

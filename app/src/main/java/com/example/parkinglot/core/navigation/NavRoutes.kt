@@ -16,4 +16,6 @@ sealed class NavRoutes(val route: String, val label: String, val icon: ImageVect
 
     object TicketDetail :
         NavRoutes("ticket_detail", "Chi tiết vé", null);
+    object Register:
+        NavRoutes("register", "", null);
 }

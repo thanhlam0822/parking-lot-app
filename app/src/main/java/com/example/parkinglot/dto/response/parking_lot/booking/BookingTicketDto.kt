@@ -7,5 +7,6 @@ data class BookingTicketDto(
     val txnRef: String,
     val status: String,
     val timeEndOrder: String,
-    val address: String
+    val address: String,
+    val parkingLotId: Long
 )

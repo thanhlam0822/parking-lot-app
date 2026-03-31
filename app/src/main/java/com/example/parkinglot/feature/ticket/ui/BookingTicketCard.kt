@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.parkinglot.constants.AppConfig
 import com.example.parkinglot.dto.response.parking_lot.booking.BookingTicketDto
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -138,7 +139,8 @@ private fun TicketInfoColumn(
                     Color(0xFFA5C7EC),
                     Color.Black,
                     onClick = {
-                        val url = "http://192.168.124.111:5173/parking-graph-editor?isOnMobile=true"
+                        val url =
+                            "${AppConfig.WEB_BASE_URL}/parking-graph-editor/${ticket.parkingLotId}?canViewSlotStatus=true"
                         val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
                         navController.navigate("webview?url=$encodedUrl")
                     }
