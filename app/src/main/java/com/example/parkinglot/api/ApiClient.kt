@@ -65,4 +65,5 @@ object ApiClient {
     val vnpayApi: VnpayApi by lazy { retrofit.create(VnpayApi::class.java) }
     val valhallaApi: ValhallaApi by lazy { valhallaRetrofit.create(ValhallaApi::class.java) }
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
+    val userApi: UserApi by lazy { retrofit.create(UserApi::class.java) }
 }

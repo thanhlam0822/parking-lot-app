@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Parking Lot</string>
+    <string name="default_notification_channel_id">parking_lot_channel_v2</string>
 </resources>

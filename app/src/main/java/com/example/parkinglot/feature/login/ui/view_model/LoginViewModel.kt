@@ -1,12 +1,16 @@
 package com.example.parkinglot.feature.login.ui.view_model
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.parkinglot.api.ApiClient
+import com.example.parkinglot.dto.request.user.RegisterDeviceRequestDto
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 sealed class LoginState {
     object Idle : LoginState()
@@ -39,10 +43,36 @@ class LoginViewModel : ViewModel() {
             loginState = LoginState.Loading
             try {
                 val token = ApiClient.authApi.login(email, password)
+                ApiClient.setToken(token)
                 loginState = LoginState.Success(token)
+                registerDevice()
             } catch (e: Exception) {
                 loginState = LoginState.Error("Lỗi đăng nhập: ${e.localizedMessage}")
             }
         }
     }
+
+    suspend fun getFCMToken(): String? {
+        return try {
+            val token = FirebaseMessaging.getInstance().token.await()
+            Log.d("FCM_TOKEN", "Current token: $token")
+            token
+        } catch (e: Exception) {
+            Log.e("FCM_TOKEN", "Error getting FCM token", e)
+            null
+        }
+    }
+
+    fun registerDevice() {
+        viewModelScope.launch {
+            try {
+                val deviceToken = getFCMToken()
+                val request = RegisterDeviceRequestDto(deviceToken)
+                ApiClient.userApi.registerDevice(request)
+            } catch (e: Exception) {
+                Log.e("FCM_TOKEN", "Error save FCM token", e)
+            }
+        }
+    }
+
 }

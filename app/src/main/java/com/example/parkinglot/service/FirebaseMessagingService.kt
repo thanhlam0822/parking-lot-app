@@ -5,10 +5,9 @@ import android.app.NotificationManager
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.google.firebase.messaging.FirebaseMessaging
+import com.example.parkinglot.R
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import kotlinx.coroutines.tasks.await
 
 class FirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
@@ -26,12 +25,11 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
         Log.d("FCM_MESSAGE", "Notification Body: $body")
 
-        // Hiển thị notification lên thanh trạng thái
         showNotification(title, body)
     }
 
     private fun showNotification(title: String, message: String) {
-        val channelId = "default_channel"
+        val channelId = getString(R.string.default_notification_channel_id)
         val notificationId = System.currentTimeMillis().toInt()
 
         val notificationManager =
@@ -54,16 +52,5 @@ class FirebaseMessagingService : FirebaseMessagingService() {
             .build()
 
         notificationManager.notify(notificationId, notification)
-    }
-
-    suspend fun getFCMToken(): String? {
-        return try {
-            val token = FirebaseMessaging.getInstance().token.await()
-            Log.d("FCM_TOKEN", "Current token: $token")
-            token
-        } catch (e: Exception) {
-            Log.e("FCM_TOKEN", "Error getting FCM token", e)
-            null
-        }
     }
 }

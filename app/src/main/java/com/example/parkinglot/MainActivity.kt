@@ -33,12 +33,6 @@ class MainActivity : ComponentActivity() {
                 val deepLinkViewModel: DeepLinkViewModel = viewModel()
                 val coroutineScope = rememberCoroutineScope()
 
-                LaunchedEffect(Unit) {
-                    coroutineScope.launch {
-                        getFCMToken()
-                    }
-                }
-
                 val navController = rememberNavController()
                 AppNavHost(navController)
 
@@ -53,16 +47,5 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         currentIntent = intent
-    }
-}
-
-suspend fun getFCMToken(): String? {
-    return try {
-        val token = FirebaseMessaging.getInstance().token.await()
-        Log.d("FCM_TOKEN", "Current token: $token")
-        token
-    } catch (e: Exception) {
-        Log.e("FCM_TOKEN", "Error getting FCM token", e)
-        null
     }
 }
