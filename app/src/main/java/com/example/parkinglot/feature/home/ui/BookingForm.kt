@@ -63,7 +63,11 @@ fun BookingForm(
     onTimeChange: (LocalTime?) -> Unit,
     viewModel: ParkingLotDetailDialogViewModel
 ) {
-
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            viewModel.resetBookingForm()
+        }
+    }
     Section(title = stringResource(R.string.section_confirm_booking)) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -196,17 +200,31 @@ fun DatePickerField(
 
 @Composable
 fun DatePickerModal(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
-    val todayUtcMillis = remember {
-        val now = System.currentTimeMillis()
-        TimeUnit.DAYS.toMillis(TimeUnit.MILLISECONDS.toDays(now))
+    val utcTodayMillis = remember {
+        val localCalendar = java.util.Calendar.getInstance()
+
+        val utcCalendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+        utcCalendar.clear()
+        utcCalendar.set(
+            localCalendar.get(java.util.Calendar.YEAR),
+            localCalendar.get(java.util.Calendar.MONTH),
+            localCalendar.get(java.util.Calendar.DAY_OF_MONTH),
+            0, 0, 0
+        )
+        utcCalendar.set(java.util.Calendar.MILLISECOND, 0)
+        utcCalendar.timeInMillis
     }
+
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = todayUtcMillis,
+        initialSelectedDateMillis = utcTodayMillis,
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                val day = TimeUnit.MILLISECONDS.toDays(utcTimeMillis)
-                val todayDay = TimeUnit.MILLISECONDS.toDays(todayUtcMillis)
-                return day == todayDay
+                return utcTimeMillis == utcTodayMillis
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+                return year >= currentYear
             }
         }
     )
@@ -244,11 +262,18 @@ fun TimePickerField(
     val isTimeValid by viewModel.isTimeValid.collectAsState()
     var localError by remember { mutableStateOf<String?>(null) }
 
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (value == null) {
+            localError = null
+        }
+    }
+
     fun isToday(millis: Long?): Boolean {
         if (millis == null) return false
-        val day = TimeUnit.MILLISECONDS.toDays(millis)
-        val todayDay = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis())
-        return day == todayDay
+        val formatter = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+        val dateStr = formatter.format(Date(millis))
+        val todayStr = formatter.format(Date(System.currentTimeMillis()))
+        return dateStr == todayStr
     }
 
     OutlinedTextField(

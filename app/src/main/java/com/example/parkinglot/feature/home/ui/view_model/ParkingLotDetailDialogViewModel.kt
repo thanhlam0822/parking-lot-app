@@ -128,19 +128,27 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
     }
 
     fun onDateChange(value: Long?) {
-        _selectedDate.value = value
-        _isDateValid.value = isDateValid(value)
+        if (_selectedDate.value != value) {
+            _selectedDate.value = value
+            _isDateValid.value = isDateValid(value)
+            invalidateConfirmation()
+        }
     }
 
     fun onTimeChange(value: LocalTime?) {
-        _selectedTime.value = value
-        _isTimeValid.value = isTimeValid(value)
-
+        if (_selectedTime.value != value) {
+            _selectedTime.value = value
+            _isTimeValid.value = isTimeValid(value)
+            invalidateConfirmation()
+        }
     }
 
     fun onDurationChange(value: Int?) {
-        _duration.value = value
-        _isDurationValid.value = isDurationValid(value)
+        if (_duration.value != value) {
+            _duration.value = value
+            _isDurationValid.value = isDurationValid(value)
+            invalidateConfirmation()
+        }
     }
 
     fun onConfirm(parkingLotId: Long) {
@@ -224,6 +232,7 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
 
     fun hideBookingForm() {
         _isShowBookingForm.value = false
+        resetBookingForm()
     }
 
     fun isBookingFormValid(): Boolean {
@@ -354,5 +363,22 @@ class ParkingLotDetailDialogViewModel(application: Application) : AndroidViewMod
         return R * c
     }
 
+    fun resetBookingForm() {
+        _licensePlate.value = ""
+        _selectedDate.value = null
+        _selectedTime.value = null
+        _duration.value = null
+        _isLicensePlateValid.value = true
+        _isDateValid.value = true
+        _isTimeValid.value = true
+        _isDurationValid.value = true
+        _isConfirm.value = false
+        _priceInfo.value = null
+        invalidateConfirmation()
+    }
 
+    private fun invalidateConfirmation() {
+        _isConfirm.value = false
+        _priceInfo.value = null
+    }
 }
